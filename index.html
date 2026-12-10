@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backtracking — Arbore, Animație și Cod | |a_i - a_{i+1}| ≤ k</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192444;
+      --text: #eef2ff;
+      --muted: #9fb0d9;
+      --accent: #60a5fa;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172242, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(19, 27, 51, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #c7d7fe;
+    }
+
+    .statement {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .statement strong, .statement code {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, input[type="range"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #071124;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); opacity: 0.95; }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    canvas {
+      width: 100%;
+      height: 520px;
+      display: block;
+      background: #090e1c;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: rgba(96, 165, 250, 0.18);
+      color: #93c5fd;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .sol-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 105px;
+      overflow-y: auto;
+    }
+
+    .sol-pill {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    pre {
+      background: #090e1c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #dbeafe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .code-line {
+      display: block;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .code-line.active {
+      background: rgba(96, 165, 250, 0.22);
+      border-left: 3px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>Backtracking — Permutări cu |a[i] - a[i+1]| ≤ k (Animație + Arbore + Cod)</h1>
+      <p class="statement">
+        <strong>Enunț:</strong> Se dau numerele naturale <code>n</code> și <code>k</code> cu restricția
+        <code>1 ≤ k ≤ n ≤ 9</code>. Să se genereze, prin metoda <strong>backtracking</strong>, toate permutările
+        mulțimii <code>{1, 2, ..., n}</code> în care <code>|a[i] - a[i+1]| ≤ k</code> pentru orice
+        <code>1 ≤ i &lt; n</code>.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="controls">
+        <div class="group">
+          <label>n:
+            <select id="nSelect"></select>
+          </label>
+          <label>k:
+            <select id="kSelect"></select>
+          </label>
+          <label>Viteză:
+            <input id="speedRange" type="range" min="1" max="10" value="6" />
+          </label>
+        </div>
+        <div class="group">
+          <button id="playBtn">Pornește</button>
+          <button id="stepBtn" class="secondary">Pas următor</button>
+          <button id="resetBtn" class="secondary">Resetează</button>
+          <button id="toggleCodeBtn" class="secondary">Ascunde/Arată Codul</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Scenă animată: Permutare + Arbore de Backtracking</h2>
+        <canvas id="scene" width="760" height="520"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#60a5fa"></i>Activ / Plasat</span>
+          <span><i class="dot" style="background:#22c55e"></i>Valid / Soluție</span>
+          <span><i class="dot" style="background:#ef4444"></i>Respins (|Δ| &gt; k)</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Backtracking</span>
+        </div>
+        <div class="status-bar">
+          <span id="statusText" class="badge">Pregătit</span>
+          <span id="detailText">Alege n și k (recomandat n = 3 sau 4 pentru arbore clar).</span>
+          <span id="countText">Soluții: 0</span>
+        </div>
+        <div id="solutionsBox" class="sol-box"></div>
+      </section>
+
+      <section id="codeCard" class="card">
+        <h2>Codul algoritmului Backtracking (C++)</h2>
+        <pre id="codeBlock"></pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const codeLines = [
+      "void back(int pos) {",
+      "    if (pos == n) {",
+      "        afiseaza_solutie(st); // permutare valida",
+      "        return;",
+      "    }",
+      "    for (int v = 1; v <= n; v++) {",
+      "        if (!folosit[v]) {",
+      "            if (pos == 0 || abs(v - st[pos - 1]) <= k) {",
+      "                st[pos] = v; folosit[v] = true;",
+      "                back(pos + 1);",
+      "                folosit[v] = false; // backtracking",
+      "            }",
+      "        }",
+      "    }",
+      "}"
+    ];
+
+    const codeBlock = document.getElementById("codeBlock");
+    function renderCode(activeLine = -1) {
+      codeBlock.innerHTML = codeLines
+        .map((line, idx) => `<span class="code-line ${idx === activeLine ? "active" : ""}">${line}</span>`)
+        .join("");
+    }
+    renderCode();
+
+    const nSelect = document.getElementById("nSelect");
+    const kSelect = document.getElementById("kSelect");
+    const speedRange = document.getElementById("speedRange");
+    const playBtn = document.getElementById("playBtn");
+    const stepBtn = document.getElementById("stepBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toggleCodeBtn = document.getElementById("toggleCodeBtn");
+    const codeCard = document.getElementById("codeCard");
+    const statusText = document.getElementById("statusText");
+    const detailText = document.getElementById("detailText");
+    const countText = document.getElementById("countText");
+    const solutionsBox = document.getElementById("solutionsBox");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    for (let i = 1; i <= 9; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = i;
+      if (i === 3) opt.selected = true;
+      nSelect.appendChild(opt);
+    }
+
+    function refreshKOptions() {
+      const n = Number(nSelect.value);
+      const prevK = Number(kSelect.value) || 2;
+      kSelect.innerHTML = "";
+      for (let i = 1; i <= n; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = i;
+        if (i === Math.min(prevK, n)) opt.selected = true;
+        kSelect.appendChild(opt);
+      }
+    }
+    refreshKOptions();
+
+    let n = 3, k = 2;
+    let trace = [];
+    let stepIndex = 0;
+    let playing = false;
+    let timerId = null;
+    let currentSlots = [];
+    let usedSet = new Set();
+    let solutions = [];
+    let highlight = null;
+    let treeNodes = [];
+    let treeEdges = [];
+
+    function buildTraceAndTree(nVal, kVal) {
+      const events = [];
+      const nodes = [];
+      const edges = [];
+      let idCounter = 0;
+
+      const rootId = idCounter++;
+      nodes.push({ id: rootId, parent: null, label: "start", depth: 0, state: "active", seq: [] });
+
+      const st = Array(nVal).fill(null);
+      const used = Array(nVal + 1).fill(false);
+
+      function bt(pos, parentId) {
+        if (pos === nVal) {
+          events.push({
+            type: "solution",
+            nodeId: parentId,
+            codeLine: 2,
+            slots: [...st],
+            used: [...used],
+            msg: `Soluție validă: (${st.join(", ")})`
+          });
+          return;
+        }
+
+        for (let val = 1; val <= nVal; val++) {
+          if (used[val]) continue;
+
+          const nodeId = idCounter++;
+          const seqNow = [...st.slice(0, pos), val];
+          nodes.push({
+            id: nodeId,
+            parent: parentId,
+            label: String(val),
+            depth: pos + 1,
+            state: "active",
+            seq: seqNow
+          });
+          edges.push({ from: parentId, to: nodeId, state: "active" });
+
+          if (pos === 0) {
+            st[pos] = val;
+            used[val] = true;
+            events.push({
+              type: "place",
+              nodeId,
+              codeLine: 8,
+              pos,
+              val,
+              slots: [...st],
+              used: [...used],
+              msg: `Plasez ${val} pe poziția 1.`
+            });
+            bt(pos + 1, nodeId);
+            used[val] = false;
+            st[pos] = null;
+            events.push({
+              type: "backtrack",
+              nodeId,
+              codeLine: 10,
+              pos,
+              val,
+              slots: [...st],
+              used: [...used],
+              msg: `Backtracking de la ${val} (poziția 1).`
+            });
+          } else {
+            const prev = st[pos - 1];
+            const diff = Math.abs(val - prev);
+            const ok = diff <= kVal;
+            events.push({
+              type: ok ? "check_ok" : "check_fail",
+              nodeId,
+              codeLine: 7,
+              pos,
+              val,
+              prev,
+              diff,
+              slots: [...st],
+              used: [...used],
+              msg: `Verific |${val} - ${prev}| = ${diff} ${ok ? "≤" : ">"} ${kVal} (${ok ? "OK" : "TĂIAT"})`
+            });
+
+            if (ok) {
+              st[pos] = val;
+              used[val] = true;
+              events.push({
+                type: "place",
+                nodeId,
+                codeLine: 8,
+                pos,
+                val,
+                slots: [...st],
+                used: [...used],
+                msg: `Plasez ${val} pe poziția ${pos + 1}.`
+              });
+              bt(pos + 1, nodeId);
+              used[val] = false;
+              st[pos] = null;
+              events.push({
+                type: "backtrack",
+                nodeId,
+                codeLine: 10,
+                pos,
+                val,
+                slots: [...st],
+                used: [...used],
+                msg: `Backtracking: scot ${val} de pe poziția ${pos + 1}.`
+              });
+            } else {
+              events.push({
+                type: "prune",
+                nodeId,
+                codeLine: 7,
+                pos,
+                val,
+                slots: [...st],
+                used: [...used],
+                msg: `Ramura ${val} este oprită (|${val} - ${prev}| = ${diff} > ${kVal}).`
+              });
+            }
+          }
+        }
+      }
+
+      bt(0, rootId);
+      events.push({
+        type: "done",
+        nodeId: rootId,
+        codeLine: -1,
+        slots: Array(nVal).fill(null),
+        used: Array(nVal + 1).fill(false),
+        msg: "Parcurgerea arborelui de backtracking s-a încheiat."
+      });
+
+      return { events, nodes, edges };
+    }
+
+    function resetSimulation() {
+      playing = false;
+      clearTimeout(timerId);
+      playBtn.textContent = "Pornește";
+      n = Number(nSelect.value);
+      k = Number(kSelect.value);
+      const built = buildTraceAndTree(n, k);
+      trace = built.events;
+      treeNodes = built.nodes;
+      treeEdges = built.edges;
+      stepIndex = 0;
+      currentSlots = Array(n).fill(null);
+      usedSet = new Set();
+      solutions = [];
+      highlight = null;
+      solutionsBox.innerHTML = "";
+      countText.textContent = "Soluții: 0";
+      statusText.textContent = "Pregătit";
+      detailText.textContent = `n = ${n}, k = ${k} → |a[i] - a[i+1]| ≤ ${k}`;
+      renderCode(-1);
+    }
+
+    function applyStep() {
+      if (stepIndex >= trace.length) {
+        playing = false;
+        playBtn.textContent = "Pornește";
+        return;
+      }
+      const ev = trace[stepIndex++];
+      currentSlots = [...ev.slots];
+      usedSet = new Set();
+      for (let i = 1; i <= n; i++) {
+        if (ev.used[i]) usedSet.add(i);
+      }
+      highlight = ev;
+
+      const node = treeNodes.find((nd) => nd.id === ev.nodeId);
+      if (node) {
+        if (ev.type === "solution") node.state = "solution";
+        else if (ev.type === "check_fail" || ev.type === "prune") node.state = "fail";
+        else if (ev.type === "backtrack") node.state = "backtrack";
+        else if (ev.type === "place" || ev.type === "check_ok") node.state = "ok";
+      }
+
+      if (ev.type === "solution") {
+        solutions.push(ev.slots.join(" "));
+        countText.textContent = `Soluții: ${solutions.length}`;
+        const pill = document.createElement("span");
+        pill.className = "sol-pill";
+        pill.textContent = `(${ev.slots.join(", ")})`;
+        solutionsBox.appendChild(pill);
+      }
+
+      statusText.textContent = ev.type.toUpperCase();
+      detailText.textContent = ev.msg;
+      renderCode(ev.codeLine ?? -1);
+    }
+
+    function loop() {
+      if (playing && stepIndex < trace.length) {
+        applyStep();
+        const speed = Number(speedRange.value);
+        const delay = Math.max(110, 950 - speed * 80);
+        timerId = setTimeout(loop, delay);
+      } else {
+        playing = false;
+        playBtn.textContent = "Pornește";
+      }
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (stepIndex >= trace.length) resetSimulation();
+      playing = !playing;
+      playBtn.textContent = playing ? "Pauză" : "Pornește";
+      if (playing) loop();
+    });
+
+    stepBtn.addEventListener("click", () => {
+      playing = false;
+      playBtn.textContent = "Pornește";
+      clearTimeout(timerId);
+      applyStep();
+    });
+
+    resetBtn.addEventListener("click", resetSimulation);
+    nSelect.addEventListener("change", () => { refreshKOptions(); resetSimulation(); });
+    kSelect.addEventListener("change", resetSimulation);
+    toggleCodeBtn.addEventListener("click", () => {
+      const hidden = codeCard.style.display === "none";
+      codeCard.style.display = hidden ? "block" : "none";
+    });
+
+    function stateColor(st) {
+      if (st === "solution") return "#22c55e";
+      if (st === "ok") return "#38bdf8";
+      if (st === "fail") return "#ef4444";
+      if (st === "backtrack") return "#f59e0b";
+      return "#60a5fa";
+    }
+
+    function drawBall(x, y, r, label, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = "#081022";
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x, y + 1);
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#9fb0d9";
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Rezerva {1..n}:", 24, 24);
+      ctx.fillText("Permutarea st[1..n]:", 24, 92);
+
+      const poolStartX = 155;
+      const poolGap = Math.min(62, (canvas.width - 180) / Math.max(1, n));
+      for (let v = 1; v <= n; v++) {
+        const bx = poolStartX + (v - 1) * poolGap;
+        const used = usedSet.has(v);
+        drawBall(bx, 20, 16, String(v), used ? "#334155" : "#60a5fa", used ? 0.45 : 1);
+      }
+
+      const slotW = Math.min(64, (canvas.width - 210) / Math.max(1, n));
+      const slotStartX = 185;
+      for (let i = 0; i < n; i++) {
+        const sx = slotStartX + i * slotW;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(sx - 18, 70, 36, 36);
+
+        if (currentSlots[i] !== null) {
+          const isSol = highlight && highlight.type === "solution";
+          drawBall(sx, 88, 15, String(currentSlots[i]), isSol ? "#22c55e" : "#38bdf8");
+        }
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.moveTo(16, 126);
+      ctx.lineTo(canvas.width - 16, 126);
+      ctx.stroke();
+
+      ctx.fillStyle = "#9fb0d9";
+      ctx.fillText("Arborele de backtracking:", 24, 148);
+
+      const visibleMaxDepth = highlight ? Math.min(n, (treeNodes.find((x) => x.id === highlight.nodeId)?.depth ?? 0) + 1) : 0;
+      const visibleNodes = treeNodes.filter((nd) => nd.depth <= visibleMaxDepth);
+
+      const byDepth = {};
+      for (const nd of visibleNodes) {
+        if (!byDepth[nd.depth]) byDepth[nd.depth] = [];
+        byDepth[nd.depth].push(nd);
+      }
+
+      const coords = new Map();
+      const topTreeY = 178;
+      const levelGap = Math.min(72, (canvas.height - topTreeY - 30) / Math.max(1, n));
+
+      Object.keys(byDepth).forEach((dStr) => {
+        const d = Number(dStr);
+        const arr = byDepth[d];
+        const y = topTreeY + d * levelGap;
+        const span = canvas.width - 60;
+        arr.forEach((nd, idx) => {
+          const x = 30 + ((idx + 0.5) * span) / arr.length;
+          coords.set(nd.id, { x, y });
+        });
+      });
+
+      for (const ed of treeEdges) {
+        const a = coords.get(ed.from);
+        const b = coords.get(ed.to);
+        if (!a || !b) continue;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      for (const nd of visibleNodes) {
+        const pt = coords.get(nd.id);
+        if (!pt) continue;
+        const isCurrent = highlight && highlight.nodeId === nd.id;
+        drawBall(pt.x, pt.y, isCurrent ? 16 : 13, nd.label, stateColor(nd.state));
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    resetSimulation();
+    render();
+  </script>
+</body>
+</html>
